@@ -3,8 +3,11 @@ package page;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import page.BasePage;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -12,96 +15,111 @@ public class TextBox extends BasePage {
     public TextBox(WebDriver driver) {
         super(driver);
     }
-    //public By header = By.xpath("//div[@class='main-header' and text()='Text Box']");
-    //public By inputLocator = By.xpath("//*[@placeholder=''%s]");
-    public By inputLocator = By.xpath("//input[@type='text' and @class ='form-control' and @id ='my-text-id'");////input[@type='text' and @class ='form-control' and @id ='my-text-id'
-    public By TextArea = By.xpath("//textarea[@class='form-control' and @name='my-textarea']");
-    public By passwordLocator = By.xpath("//input[@type='password']");
 
+    /*Здесь элементы первого шага + кнопка(проверял почему не могу проверить текст)*/
+    public By inputTextLocator = By.id("my-text-id");
+    public By TextAreaLocator = By.xpath("//textarea[@name='my-textarea']");
+    public By passwordLocator = By.xpath("//input[@name='my-password']");
+    public By BtnSubmit = By.xpath("//button[@type='submit']");
 
-    public By currentAddressLocator = By.id("currentAddress");
-    public By permanentAddressLocator = By.id("permanentAddress");
-    public By buttonLocator = By.id("submit");
-    public By outputId = By.xpath("//p[@id]");
-    public static final String OUTPUT_XPATH = "//div[@id='output']//p[@id='%s']";
+    /*Здесь элементы второго шага, паблик статик чтобы видел тест*/
+    public static final By CheckBoxChecked = By.id("my-check-1");
+    public static final By DefCheckBox = By.id("my-check-2");
 
-//    public boolean isPageOpen(){
-//        return driver.findElement(header).isDisplayed();
-//    }
+    /*Здесь элементы третьего шага*/
+    public static final By RadioBtnCheckedLoc = By.id("my-radio-1");//в целом не очень то он и нужен...
+    public static final By RadioBtnDfltLoc = By.id("my-radio-2");
 
-    /**
-     * Метод вставляет текст в найденный вебэлемент
-     * @param fullName переменная в которой указывается, какой текст необходимо вставить в поле
-     */
+    /*Здесь элементы четвёртого шага*/
+    public static final By DropDSelLoc = By.xpath("//select");
+    public static final By DropDDataLoc = By.xpath("//input[@class='form-control' and @list='my-options']");
+    //public By optionDDSelLoc = By.xpath("//option[@value=2]");
+
+        /*1 ШАГ*/
+        /*Здесь очищаем поле и вводим имя и фамилию в TextBoxx*/
     public void setFullName(String fullName){
-
-        driver.findElement(inputLocator).sendKeys(fullName);
+        driver.findElement(inputTextLocator).clear();
+        driver.findElement(inputTextLocator).sendKeys(fullName);
     }
 
-    public void setPassword(String fullName){
-
-        driver.findElement(passwordLocator).sendKeys(fullName);
+    /*Здесь будем проверять заполненно поле или нет(комменты я пишу для понимания всеобщего))*/
+    public String getFullName() {
+        return driver.findElement(inputTextLocator).getAttribute("value");
     }
 
-
-
-    public void setTextArea(String fullName) {
-
-        driver.findElement(TextArea).sendKeys(fullName);
+    /*прям по гуглстайлгайду иду) Здесь то же что и для текстбокса раннее*/
+    public void setTextArea(String text) {
+        driver.findElement(TextAreaLocator).clear();
+        driver.findElement(TextAreaLocator).sendKeys(text);
     }
 
-
-
-    public void setCurrentAddress(String address) {
-        driver.findElement(currentAddressLocator).sendKeys(address);
+    public String getTextArea(){
+       return driver.findElement(TextAreaLocator).getAttribute("value");
     }
 
-    public void setPermanentAddress(String address) {
-
-        driver.findElement(permanentAddressLocator).sendKeys(address);
+    /*Ну и для пароля*/
+    public void setPassword(String passw){
+        driver.findElement(passwordLocator).clear();
+        driver.findElement(passwordLocator).sendKeys(passw);
     }
+
+    public String getpassword(){
+        return driver.findElement(passwordLocator).getAttribute("value");
+    }
+
     public void clickSubmit() {
-
-        driver.findElement(buttonLocator).click();
-    }
-    public void setAllFieldAndSubmit(String fullName, String email, String curAddr, String permAddr){
-        setFullName(fullName);
-        //setEmail(email);
-        setCurrentAddress(curAddr);
-        setPermanentAddress(permAddr);
-        clickSubmit();
-    }
-    public List<WebElement> getOutput(){
-        return driver.findElements(outputId);
+        driver.findElement(BtnSubmit).click();
     }
 
-    /**
-     * Метод извлекает текст из локатора
-     * Метод String.format подставлет в текст переменной OUTPUT_XPATH (строка 23) вместо символов %s слово name
-     * далее это текст записывается в переменную locator
-     * после чего драйвер ищет элемент с xpath локатором и вытаскивает из него текст
-     * @return возвращает полученный текст, который можно использовать для дальнейших проверок
-     */
-    public String getOutputName() {
-        String locator = String.format(OUTPUT_XPATH, "name");
-        return driver.findElement(By.xpath(locator)).getText();
+    /*2 ШАГ*/
+    /*Страшные вещи с XPathом написаны в том файле для чекбокса, поробовал просто по айди*/
+    /*UPD Я понял, типа мы делаем одну функцию для двух чекбоксов*/
+    /*Я всё равно сделаю с id))*/
+
+    public void checkCheckbox(By checkboxLocator) {
+        WebElement cb = driver.findElement(checkboxLocator);
+        if (!cb.isSelected()) {
+            cb.click();
+        }
     }
 
-    public String getOutputEmail() {
-        String locator = String.format(OUTPUT_XPATH, "email");
-        return driver.findElement(By.xpath(locator)).getText();
+    public boolean isCheckboxSelected(By checkboxLocator) {
+        return driver.findElement(checkboxLocator).isSelected();
+    }
+    /*3 ШАГ*/
+    public void checkRadioBtn(By RadioBtnLocator) {
+        WebElement rb = driver.findElement(RadioBtnLocator);
+        if (!rb.isSelected()) {
+            rb.click();
+        }
     }
 
-    public String getOutputCurAddr() {
-        String locator = String.format(OUTPUT_XPATH, "currentAddress");
-        return driver.findElement(By.xpath(locator)).getText();
+    public boolean isRadioBtnSelected(By RadioBtnLocator) {
+        return driver.findElement(RadioBtnLocator).isSelected();
+    }
+    /*4 шаг*/
+    public void checkDropDownSelect(By selectLocator, String value) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        WebElement selectElement = wait.until(ExpectedConditions.elementToBeClickable(selectLocator));
+        selectElement.click();
+
+        WebElement optionToClick = wait.until(ExpectedConditions.elementToBeClickable(
+                By.xpath(String.format("//select//option[@value='%s']", value))
+        ));
+        optionToClick.click();
     }
 
-    public String getOutputPermAddr() {
-        String locator = String.format(OUTPUT_XPATH, "permanentAddress");
-        return driver.findElement(By.xpath(locator)).getText();
+    public void checkDataList(By inputLocator, String value) {
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
+
+        WebElement input = wait.until(ExpectedConditions.visibilityOfElementLocated(inputLocator));
+        input.clear();
+        input.sendKeys(value);
     }
-//    public void clearInputEmail(){
-//        driver.findElement(emailLocator).clear();
-//    }
+
+
+
+
+
 }
